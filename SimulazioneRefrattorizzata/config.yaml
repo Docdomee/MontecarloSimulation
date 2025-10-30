@@ -1,0 +1,270 @@
+﻿# ==============================================================================
+# --- IMPOSTAZIONI GENERALI DELLA SIMULAZIONE ---
+# ==============================================================================
+
+# Definisce il numero massimo di molecole da includere nella simulazione.
+# Se il numero calcolato dalla massa totale è superiore, il sistema viene scalato
+# a questo valore per mantenere la simulazione gestibile a livello computazionale.
+MAX_MOLECULES_FOR_VISUAL_DEMO: 100
+
+# Numero totale di cicli di simulazione da eseguire. Ogni ciclo consiste in una
+# fase di movimento Monte Carlo e una fase di reazioni di polimerizzazione.
+SIMULATION_CYCLES: 10
+
+# Densità target iniziale del sistema. Questo valore viene utilizzato per calcolare
+# le dimensioni iniziali della scatola di simulazione.
+# Diciture alternative: rho, target_density
+DEFAULT_TARGET_DENSITY_G_CM3: 1.0
+
+# ==============================================================================
+# --- COSTANTI FISICHE ---
+# ==============================================================================
+
+# Numero di Avogadro, utilizzato per convertire tra moli e numero di molecole.
+# Diciture alternative: N_A
+AVOGADRO_NUMBER: 6.022e23
+
+# Costante di Boltzmann in unità di elettronvolt per Kelvin. Usata nell'equazione
+# di Arrhenius per calcolare la probabilità di reazione in funzione della temperatura.
+# Diciture alternative: k_B
+BOLTZMANN_CONSTANT_EV_K: 8.617e-5
+
+# ==============================================================================
+# --- IMPOSTAZIONI TERMICHE ---
+# ==============================================================================
+
+# Temperatura del sistema in Kelvin. Influenza direttamente la probabilità di
+# superare le barriere energetiche (energie di attivazione) delle reazioni.
+# Diciture alternative: T, Temperature
+SIMULATION_TEMPERATURE_K: 423.15
+# ==============================================================================
+# --- IMPOSTAZIONI MOVIMENTO MONTE CARLO (MC) ---
+# ==============================================================================
+
+# Spostamento massimo consentito per una singola molecola in un singolo passo MC,
+# in ogni direzione (X, Y, Z), espresso in Angstrom.
+# Valori più piccoli portano a un'accettazione maggiore ma a un'esplorazione più lenta dello spazio.
+MAX_MOLECULE_DISPLACEMENT: 0.5
+
+# Fattore moltiplicativo per determinare il numero totale di tentativi di movimento MC per ciclo.
+# Numero totale di passi = (numero di molecole) * MOVEMENT_STEPS_FACTOR_PER_MOLECULE.
+# Aumentare questo valore migliora il mescolamento del sistema.
+MOVEMENT_STEPS_FACTOR_PER_MOLECULE: 500
+
+# --- NUOVO PARAMETRO PER IL POTENZIALE ENERGETICO ---
+# Costante della "molla" per il potenziale di repulsione armonica (in eV/Å²).
+# Un valore più alto rende le molecole più "dure" e la repulsione più forte.
+HARMONIC_REPULSION_K: 20.0
+
+# NUOVO PARAMETRO per gestire la terminazione precoce
+# Un radicale può terminare solo se la sua "età" (in cicli) è >= a questo valore.
+# Impostalo a 0 per disabilitare questa funzione, a 1-2 per un effetto realistico.
+MINIMUM_RADICAL_AGE_FOR_TERMINATION: 2
+
+# ==============================================================================
+# --- IMPOSTAZIONI POLIMERIZZAZIONE ---
+# ==============================================================================
+
+# Distanza aggiuntiva (in Angstrom) al di là della somma dei raggi di collisione
+# entro la quale due molecole sono considerate "vicine" e possono tentare di reagire.
+ADDITIONAL_BONDING_DISTANCE: 1.5
+
+# Fattore moltiplicativo per determinare il numero totale di tentativi di reazione per ciclo.
+# Numero totale di tentativi = (numero di molecole) * REACTION_ATTEMPTS_FACTOR_PER_MOLECULE.
+REACTION_ATTEMPTS_FACTOR_PER_MOLECULE: 10
+
+# Pesi relativi utilizzati per scegliere casualmente quale tipo di reazione tentare.
+# La somma non deve essere necessariamente 1, ma i valori indicano la probabilità
+# relativa di tentare un'iniziazione rispetto a una propagazione, etc.
+REACTION_TYPE_WEIGHTS:
+  initiation: 0.10
+  propagation: 0.80
+  termination_comb: 0.1 #increased from 0.05 to 0.1
+  termination_disp: 0.03
+  chain_transfer: 0.02
+# ==============================================================================
+# --- DEFINIZIONE MONOMERI E INIZIATORE ---
+# Qui vengono definiti tutti i parametri chimico-fisici e cinetici di ogni specie.
+# ==============================================================================
+monomers:
+  # INIT_AIBN:
+  #   full_name: "Azobisisobutyronitrile (AIBN)"
+  #   molar_mass: 164.21
+  #   functionality: 2
+  #   color: "orange"
+  #   collision_radius: 3.0
+  #   is_initiator: true
+  #   k_d_pre_exponential: 1.0e15
+  #   efficiency_factor: 0.6
+  #   activation_energy_init_kj_mol: 128
+  #   (Altri parametri a zero)
+  #   k_p_pre_exponential: 0.0
+  #   k_t_comb_pre_exponential: 0.0
+  #   k_t_disp_pre_exponential: 0.0
+  #   k_tr_pre_exponential: 0.0
+  #   activation_energy_prop_kj_mol: 0.0
+  #   activation_energy_term_comb_kj_mol: 0.0
+  #   activation_energy_term_disp_kj_mol: 0.0
+  #   activation_energy_transfer_kj_mol: 0.0
+
+  # MMA:
+  #   full_name: "Methyl Methacrylate"
+  #   molar_mass: 100.12
+  #   functionality: 2
+  #   color: "cyan"
+  #   Aggiornato con il nuovo valore calcolato
+  #   collision_radius: 5.5
+  #   is_initiator: false
+
+  #   -- Parametri Cinetici Aggiornati --
+  #   Valore medio dal range 2e6-4e6
+  #   k_p_pre_exponential: 3.0e6
+  #   Valore medio dal range 1e8–2e9
+  #   k_t_comb_pre_exponential: 1.5e9
+  #   Calcolato per rispettare il rapporto k_td/k_tc ≈ 0.4 (1.5e9 * 0.4 = 6e8)
+  #   k_t_disp_pre_exponential: 6.0e8
+  #   Valore medio dal range 4e4–2e5
+  #   k_tr_pre_exponential: 1.2e5
+
+  #   Valore medio dal range 20–25
+  #   activation_energy_prop_kj_mol: 22.5
+  #   Valore medio dal range 8–15
+  #   activation_energy_term_comb_kj_mol: 11.5
+  #   Valore medio dal range 10–16
+  #   activation_energy_term_disp_kj_mol: 13.0
+  #   Valore medio dal range 20–30
+  #   activation_energy_transfer_kj_mol: 25.0
+
+  #   (Altri parametri a zero)
+  #   k_d_pre_exponential: 0.0
+  #   efficiency_factor: 0.0
+  #   activation_energy_init_kj_mol: 0.0
+
+
+
+    # Esempi di altre specie monomeriche e iniziatori (commentati per default).
+  INIT:
+    full_name: "Initiator (e.g., TPO-L)"
+    molar_mass: 418.5         # Massa molare in g/mol.
+    functionality: 2          # Numero di siti reattivi iniziali.
+    color: "orange"           # Colore per la visualizzazione 3D.
+    collision_radius: 3.5     # Raggio di collisione in Angstrom, usato per i controlli di sovrapposizione.
+    is_initiator: true        # Flag booleano che identifica la specie come iniziatore.
+
+    # -- Parametri Cinetici (Arrhenius) --
+    # Fattore pre-esponenziale per la decomposizione dell'iniziatore. Unità: s⁻¹
+    # Diciture alternative: A_d, A_init
+    k_d_pre_exponential: 1.0e13
+    # Efficienza dell'iniziatore: frazione di radicali primari che iniziano una catena polimerica. Adimensionale.
+    # Diciture alternative: f
+    efficiency_factor: 0.75
+    # Energia di attivazione per la decomposizione dell'iniziatore. Unità: kJ/mol
+    # Diciture alternative: Ea_d, Ea_init
+    activation_energy_init_kj_mol: 60.0
+
+    # (I seguenti parametri sono zero per l'iniziatore, che non partecipa a queste reazioni)
+    k_p_pre_exponential: 0.0
+    k_t_comb_pre_exponential: 0.0
+    k_t_disp_pre_exponential: 0.0
+    k_tr_pre_exponential: 0.0
+    activation_energy_prop_kj_mol: 0.0
+    activation_energy_term_comb_kj_mol: 0.0
+    activation_energy_term_disp_kj_mol: 0.0
+    activation_energy_transfer_kj_mol: 0.0
+
+  NVC:
+    full_name: "N-Vinylcaprolactam"
+    molar_mass: 139.19
+    functionality: 2
+    color: "blue"
+    collision_radius: 4.2
+    is_initiator: false
+
+    # Fattore pre-esponenziale per la propagazione. Unità: L·mol⁻¹·s⁻¹
+    # Diciture alternative: A_p, A_prop
+    k_p_pre_exponential: 2.1e6
+    # Fattore pre-esponenziale per la terminazione per combinazione. Unità: L·mol⁻¹·s⁻¹
+    # Diciture alternative: A_tc, A_term_comb
+    k_t_comb_pre_exponential: 7.8e8
+    # Fattore pre-esponenziale per la terminazione per disproporzionamento. Unità: L·mol⁻¹·s⁻¹
+    # Diciture alternative: A_td, A_term_disp
+    k_t_disp_pre_exponential: 2.0e8
+    # Fattore pre-esponenziale per il trasferimento di catena. Unità: L·mol⁻¹·s⁻¹
+    # Diciture alternative: A_tr, A_transfer
+    k_tr_pre_exponential: 1.0e5
+
+    # Energia di attivazione per la propagazione. Unità: kJ/mol
+    # Diciture alternative: Ea_p, Ea_prop
+    activation_energy_prop_kj_mol: 28.5
+    # Energia di attivazione per la terminazione per combinazione. Unità: kJ/mol
+    # Diciture alternative: Ea_tc, Ea_term_comb
+    activation_energy_term_comb_kj_mol: 8.0
+    # Energia di attivazione per la terminazione per disproporzionamento. Unità: kJ/mol
+    # Diciture alternative: Ea_td, Ea_term_disp
+    activation_energy_term_disp_kj_mol: 12.0
+    # Energia di attivazione per il trasferimento di catena. Unità: kJ/mol
+    # Diciture alternative: Ea_tr, Ea_transfer
+    activation_energy_transfer_kj_mol: 45.0
+
+    # (I seguenti parametri sono zero per un monomero)
+    k_d_pre_exponential: 0.0
+    efficiency_factor: 0.0
+    activation_energy_init_kj_mol: 0.0
+
+  BisGMA:
+    full_name: "Bisphenol A glycidyl methacrylate"
+    molar_mass: 512.59
+    functionality: 4
+    color: "red"
+    collision_radius: 8.5
+    is_initiator: false
+    k_p_pre_exponential: 3.8e6
+    k_t_comb_pre_exponential: 7.5e7
+    k_t_disp_pre_exponential: 1.5e8
+    k_tr_pre_exponential: 1e5
+    activation_energy_prop_kj_mol: 22.8
+    activation_energy_term_comb_kj_mol: 8.0
+    activation_energy_term_disp_kj_mol: 14.0
+    activation_energy_transfer_kj_mol: 42.0
+    k_d_pre_exponential: 0.0
+    efficiency_factor: 0.0
+    activation_energy_init_kj_mol: 0.0
+
+  PEGDA:
+    full_name: "Poly(ethylene glycol) diacrylate"
+    molar_mass: 700
+    functionality: 4
+    color: "green"
+    collision_radius: 7.2
+    is_initiator: false
+    k_p_pre_exponential: 2.0e6
+    k_t_comb_pre_exponential: 8.0e8
+    k_t_disp_pre_exponential: 2.0e8
+    k_tr_pre_exponential: 1e5
+    activation_energy_prop_kj_mol: 22.0
+    activation_energy_term_comb_kj_mol: 12.0
+    activation_energy_term_disp_kj_mol: 14.0
+    activation_energy_transfer_kj_mol: 40.0
+    k_d_pre_exponential: 0.0
+    efficiency_factor: 0.0
+    activation_energy_init_kj_mol: 0.0
+
+  TEGDA:
+    full_name: "Triethylene Glycol Diacrylate"
+    molar_mass: 258.27
+    functionality: 4
+    color: "purple"
+    collision_radius: 5.8
+    is_initiator: false
+    k_p_pre_exponential: 3.0e6
+    k_t_comb_pre_exponential: 6.0e8
+    k_t_disp_pre_exponential: 1.8e8
+    k_tr_pre_exponential: 6e4
+    activation_energy_prop_kj_mol: 20.5
+    activation_energy_term_comb_kj_mol: 10.0
+    activation_energy_term_disp_kj_mol: 12.0
+    activation_energy_transfer_kj_mol: 38.0
+    k_d_pre_exponential: 0.0
+    efficiency_factor: 0.0
+    activation_energy_init_kj_mol: 0.0
+
