@@ -1,8 +1,9 @@
+import os
 import yaml
 from simulation import Simulation
 from analysis import analyze_network
 from visualization import visualize_network_3d, export_xyz, export_bonds
-from plot_results import plot_simulation_data # NEW
+from plot_results import plot_simulation_data
 
 def get_user_input_composition(monomer_info):
     # ... (unchanged) ...
@@ -24,7 +25,7 @@ def get_user_input_composition(monomer_info):
                         print("Error: Percentage must be between 0 and 100.")
                 except ValueError:
                     print("Error: Please enter a valid number.")
-        
+
         print(f"\nTotal percentage entered: {total_percentage:.2f}%")
         if 99.9 < total_percentage < 100.1:
             total_ratio = sum(molar_ratios.values())
@@ -35,17 +36,58 @@ def get_user_input_composition(monomer_info):
         else:
             print("Error: The sum of percentages must be 100%. Please try again.")
 
-def main():
-    """Main entry point for the simulation."""
+def run_simulation(config, molar_ratios, mass_g, density_g_cm3, output_dir="results", silent=False):
+    """
+    Runs a single simulation with the given parameters and saves the output.
+    """
+    try:
+        monomer_info = config["monomers"]
+
+        # --- Simulation Setup ---
+        sim = Simulation(config, molar_ratios, mass_g, density_g_cm3, silent=silent)
+        is_initialized = sim.initialize_system()
+
+        if not is_initialized:
+            print(f"[{output_dir}] System initialization failed. Exiting.")
+            return
+
+        # --- Run Simulation ---
+        sim.run()
+
+        # --- Final Analysis & Output ---
+        final_positioned_molecules = sim.get_positioned_molecules()
+        analysis_results = analyze_network(final_positioned_molecules, monomer_info)
+
+        # --- Exporting and Plotting Data ---
+        os.makedirs(output_dir, exist_ok=True)
+        export_xyz(final_positioned_molecules, sim.box_dimensions, monomer_info, filename=os.path.join(output_dir, "final_configuration.xyz"))
+        export_bonds(final_positioned_molecules, filename=os.path.join(output_dir, "final_bonds.txt"))
+
+        log_filepath = os.path.join(output_dir, "simulation_log.csv")
+        sim.logger.save(log_filepath)
+        plot_simulation_data(log_filepath)
+
+        if not silent:
+            print(f"[{output_dir}] Simulation finished. Conversion: {analysis_results['conversion_percent']:.2f}%")
+        return analysis_results
+
+    except Exception as e:
+        print(f"\n[{output_dir}] An unexpected error occurred: {e}")
+        import traceback
+        traceback.print_exc()
+        return None
+
+def main_interactive():
+    """Main entry point for interactive simulation."""
     try:
         with open("config.yaml", "r", encoding="utf-8") as f:
             config = yaml.safe_load(f)
-        
+
         monomer_info = config["monomers"]
-        
+
         # --- User Input ---
         molar_ratios = get_user_input_composition(monomer_info)
-        
+
         while True:
             try:
                 mass_g = float(input("Total system mass (g, e.g., 1e-11): "))
@@ -63,40 +105,10 @@ def main():
             except ValueError:
                 print("Error: Please enter a valid number.")
 
-        # --- Simulation Setup ---
-        sim = Simulation(config, molar_ratios, mass_g, density_g_cm3)
-        is_initialized = sim.initialize_system()
-        
-        if not is_initialized:
-            print("\nSystem initialization failed. Exiting.")
-            return
+        output_dir = "results/interactive_run"
 
-        positioned_molecules = sim.get_positioned_molecules()
-
-        print("\nDisplaying initial 3D configuration...")
-        print("CLOSE THE PLOT WINDOW TO PROCEED WITH THE SIMULATION.")
-        visualize_network_3d(positioned_molecules, sim.box_dimensions, monomer_info, 
-                             title=f"Initial Configuration ({len(positioned_molecules)} molecules)")
-        
-        # --- Run Simulation ---
-        sim.run()
-        
-        # --- Final Analysis & Output ---
-        print("\n--- Final System Analysis ---")
-        final_positioned_molecules = sim.get_positioned_molecules()
-        analysis_results = analyze_network(final_positioned_molecules, monomer_info)
-        
-        print("\nDisplaying final 3D network...")
-        visualize_network_3d(final_positioned_molecules, sim.box_dimensions, monomer_info, 
-                             title=f"Final Network ({len(final_positioned_molecules)} molecules, Conv: {analysis_results['conversion_percent']:.1f}%)")
-        
-        print("\n--- Exporting and Plotting Data ---")
-        export_xyz(final_positioned_molecules, sim.box_dimensions, monomer_info, filename="results/final_configuration.xyz")
-        export_bonds(final_positioned_molecules, filename="results/final_bonds.txt")
-        
-        # Save the simulation log and then plot it
-        sim.logger.save()
-        plot_simulation_data(sim.logger.filepath) # NEW
+        # --- Simulation Execution ---
+        run_simulation(config, molar_ratios, mass_g, density_g_cm3, output_dir=output_dir)
 
     except FileNotFoundError:
         print("Error: config.yaml not found! Make sure it's in the same directory.")
@@ -106,5 +118,4 @@ def main():
         traceback.print_exc()
 
 if __name__ == "__main__":
-    main()
-
+    main_interactive()
